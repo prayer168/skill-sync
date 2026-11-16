@@ -1,0 +1,19 @@
+{
+  "skills": [
+    {
+      "name": "multichannel-video-workflow",
+      "repo": "https://github.com/prayer168/multichannel-video-workflow.git",
+      "targets": [
+        "~/.claude/skills/multichannel-video-workflow",
+        "~/.agents/skills/multichannel-video-workflow",
+        "~/.codex/skills/multichannel-video-workflow"
+      ],
+      "copies": [
+        {
+          "from": "~/.agents/skills/multichannel-video-workflow/youtube-publish",
+          "to": "~/.codex/skills/youtube-publish"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+# sync-skills.ps1 - pull the latest version of each skill listed in skills.json
+#
+#   git copy      -> stash local changes (if any) -> git pull --ff-only
+#   missing       -> git clone
+#   not a git dir -> move to <agent>/skill_backups/ then git clone
+#   "copies"      -> if content differs, back up the old folder, then copy
+#
+# Usage:
+#   powershell -NoProfile -ExecutionPolicy Bypass -File sync-skills.ps1 [-DryRun] [-Config path]
+
+param(
+    [string]$Config = (Join-Path $PSScriptRoot 'skills.json'),
+    [switch]$DryRun
+)
+
+$ErrorActionPreference = 'Continue'
+$script:Errors = 0
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+
+$logDir = Join-Path $PSScriptRoot 'logs'
+New-Item -ItemType Directory -Force $logDir | Out-Null
+$logFile = Join-Path $logDir ("sync-{0}.log" -f (Get-Date -Format 'yyyyMMdd'))
+
+function Write-Log([string]$level, [string]$msg) {
+    $line = "{0} [{1}] {2}" -f (Get-Date -Format 'HH:mm:ss'), $level, $msg
+    Write-Host $line
+    Add-Content -Path $logFile -Value $line -Encoding UTF8
+    if ($level -eq 'ERROR') { $script:Errors++ }
+}
+
+function Resolve-HomePath([string]$p) {
+    if ($p -match '^~[\\/]') { return (Join-Path $HOME $p.Substring(2)) }
+    return $p
+}
+
+function Invoke-Git([string[]]$gitArgs) {
+    $out = & git @gitArgs 2>&1 | ForEach-Object { "$_" }
+    return [pscustomobject]@{ Code = $LASTEXITCODE; Output = ($out -join "`n").Trim() }
+}
+
+# <agent>/skills/<name>  ->  <agent>/skill_backups/<name>-<stamp>
+function Move-ToBackup([string]$path) {
+    $agentRoot = Split-Path (Split-Path $path -Parent) -Parent
+    $backupDir = Join-Path $agentRoot 'skill_backups'
+    $leaf = Split-Path $path -Leaf
+    $verFile = Join-Path $path 'VERSION'
+    $ver = ''
+    if (Test-Path $verFile) { $ver = '-' + (Get-Content $verFile -TotalCount 1).Trim() }
+    $dest = Join-Path $backupDir ("{0}{1}-{2}" -f $leaf, $ver, $stamp)
+    if ($DryRun) { Write-Log 'DRY' "would back up $path -> $dest"; return $true }
+    New-Item -ItemType Directory -Force $backupDir | Out-Null
+    try {
+        Move-Item -LiteralPath $path -Destination $dest -ErrorAction Stop
+        Write-Log 'INFO' "backed up $path -> $dest"
+        return $true
+    } catch {
+        Write-Log 'ERROR' "backup failed for ${path}: $($_.Exception.Message)"
+        return $false
+    }
+}
+
+function Get-DirHash([string]$dir) {
+    $root = (Resolve-Path $dir).Path
+    $lines = Get-ChildItem -LiteralPath $root -Recurse -File -Force |
+        Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } |
+        ForEach-Object {
+            $rel = $_.FullName.Substring($root.Length).Replace('\', '/')
+            "{0} {1}" -f $rel, (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
+        } | Sort-Object
+    $bytes = [Text.Encoding]::UTF8.GetBytes(($lines -join "`n"))
+    $sha = [Security.Cryptography.SHA256]::Create()
+    return [BitConverter]::ToString($sha.ComputeHash($bytes))
+}
+
+function Sync-Clone([string]$repo, [string]$target) {
+    if ($DryRun) { Write-Log 'DRY' "would clone $repo -> $target"; return }
+    New-Item -ItemType Directory -Force (Split-Path $target -Parent) | Out-Null
+    $r = Invoke-Git @('clone', '-q', $repo, $target)
+    if ($r.Code -ne 0) { Write-Log 'ERROR' "clone failed ($target): $($r.Output)" }
+    else { Write-Log 'INFO' "cloned $target" }
+}
+
+function Sync-Target([string]$repo, [string]$target) {
+    if (Test-Path (Join-Path $target '.git')) {
+        $remote = (Invoke-Git @('-C', $target, 'remote', 'get-url', 'origin')).Output
+        $repoKey = ($repo -replace '\.git$', '').TrimEnd('/')
+        if (($remote -replace '\.git$', '').TrimEnd('/') -ne $repoKey) {
+            Write-Log 'ERROR' "$target points to '$remote', expected '$repo'; skipped"
+            return
+        }
+        $dirty = (Invoke-Git @('-C', $target, 'status', '--porcelain')).Output
+        if ($dirty) {
+            if ($DryRun) { Write-Log 'DRY' "would stash local changes in $target" }
+            else {
+                $s = Invoke-Git @('-C', $target, 'stash', 'push', '-u', '-m', "skill-sync auto-stash $stamp")
+                if ($s.Code -ne 0) { Write-Log 'ERROR' "stash failed ($target): $($s.Output)"; return }
+                Write-Log 'WARN' "local changes stashed in $target (git stash list to see them)"
+            }
+        }
+        if ($DryRun) { Write-Log 'DRY' "would git pull --ff-only in $target"; return }
+        $before = (Invoke-Git @('-C', $target, 'rev-parse', '--short', 'HEAD')).Output
+        $p = Invoke-Git @('-C', $target, 'pull', '--ff-only', '-q')
+        if ($p.Code -ne 0) { Write-Log 'ERROR' "pull failed ($target): $($p.Output)"; return }
+        $after = (Invoke-Git @('-C', $target, 'rev-parse', '--short', 'HEAD')).Output
+        if ($before -eq $after) { Write-Log 'INFO' "up to date $target ($after)" }
+        else { Write-Log 'INFO' "updated $target $before -> $after" }
+    }
+    elseif (Test-Path $target) {
+        Write-Log 'WARN' "$target exists but is not a git copy; replacing with a fresh clone"
+        if (Move-ToBackup $target) { Sync-Clone $repo $target }
+    }
+    else {
+        Sync-Clone $repo $target
+    }
+}
+
+function Sync-Copy([string]$from, [string]$to) {
+    if (-not (Test-Path $from)) { Write-Log 'ERROR' "copy source missing: $from"; return }
+    if (Test-Path $to) {
+        if ((Get-DirHash $from) -eq (Get-DirHash $to)) { Write-Log 'INFO' "copy up to date $to"; return }
+        if (-not (Move-ToBackup $to)) { return }
+    }
+    if ($DryRun) { Write-Log 'DRY' "would copy $from -> $to"; return }
+    New-Item -ItemType Directory -Force (Split-Path $to -Parent) | Out-Null
+    try {
+        Copy-Item -LiteralPath $from -Destination $to -Recurse -ErrorAction Stop
+        Write-Log 'INFO' "copied $from -> $to"
+    } catch {
+        Write-Log 'ERROR' "copy failed ($to): $($_.Exception.Message)"
+    }
+}
+
+# ---- main ----
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    Write-Log 'ERROR' 'git not found on PATH'
+    exit 1
+}
+# Self-update: if skill-sync itself is a git clone, pull it first so the newest
+# skills.json is used this run (script changes take effect on the next run).
+if (Test-Path (Join-Path $PSScriptRoot '.git')) {
+    if ($DryRun) { Write-Log 'DRY' "would git pull --ff-only in $PSScriptRoot" }
+    else {
+        $self = Invoke-Git @('-C', $PSScriptRoot, 'pull', '--ff-only', '-q')
+        if ($self.Code -ne 0) { Write-Log 'WARN' "skill-sync self-update failed, using local copy: $($self.Output)" }
+        else { Write-Log 'INFO' ("skill-sync at " + (Invoke-Git @('-C', $PSScriptRoot, 'rev-parse', '--short', 'HEAD')).Output) }
+    }
+}
+if (-not (Test-Path $Config)) { Write-Log 'ERROR' "config not found: $Config"; exit 1 }
+$cfg = Get-Content $Config -Raw -Encoding UTF8 | ConvertFrom-Json
+
+Write-Log 'INFO' ("==== skill sync start on {0}{1} ====" -f $env:COMPUTERNAME, $(if ($DryRun) { ' (dry run)' } else { '' }))
+foreach ($skill in $cfg.skills) {
+    Write-Log 'INFO' "-- $($skill.name)"
+    foreach ($t in $skill.targets) { Sync-Target $skill.repo (Resolve-HomePath $t) }
+    foreach ($c in $skill.copies) { Sync-Copy (Resolve-HomePath $c.from) (Resolve-HomePath $c.to) }
+    foreach ($t in $skill.targets) {
+        $p = Resolve-HomePath $t
+        $vf = Join-Path $p 'VERSION'
+        if (Test-Path (Join-Path $p '.git')) {
+            $v = if (Test-Path $vf) { (Get-Content $vf -TotalCount 1).Trim() } else { '?' }
+            $c = (Invoke-Git @('-C', $p, 'log', '-1', '--format=%h %ad %s', '--date=short')).Output
+            Write-Log 'INFO' "   $v  $c  <- $p"
+        }
+    }
+}
+Write-Log 'INFO' "==== done, $script:Errors error(s) ===="
+if ($script:Errors -gt 0) { exit 1 } else { exit 0 }

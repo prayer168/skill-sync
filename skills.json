@@ -14,6 +14,14 @@
           "to": "~/.codex/skills/youtube-publish"
         }
       ]
+    },
+    {
+      "name": "skill-sync-backup",
+      "repo": "https://github.com/prayer168/skill-sync-backup.git",
+      "targets": [
+        "~/.codex/skills/skill-sync-backup"
+      ],
+      "copies": []
     }
   ]
 }

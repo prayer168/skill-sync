@@ -70,6 +70,17 @@ git -C "$HOME\skill-sync" commit -am "Add natural-science-kahoot-assessment"
 git -C "$HOME\skill-sync" push
 ```
 
+## 和 skill-sync-backup 的分工
+
+| 工具 | 方向 | 用途 |
+|---|---|---|
+| skill-sync（本工具） | GitHub → 每台電腦 | 每天自動拉最新版 |
+| skill-sync-backup（Codex 技能） | 本機 → GitHub、G: 槽 | 推送新版、做 ZIP 備份 |
+
+- 用 skill-sync-backup 的 `-Mode Push -Force` 推送成功後，它會自動把該技能加進這裡的 `skills.json` 並推上 GitHub，其他電腦隔天就會拿到。
+- 本機 `skill_backups/` 只放「被覆蓋前」的暫時備份，可以定期清掉；長期備份是 G: 槽上的 ZIP。
+- skill-sync-backup 的 Pull 模式只在手動、單次需要時用；每天的同步交給 skill-sync。
+
 ## 移除排程
 
 ```

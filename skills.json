@@ -1,117 +1,161 @@
 {
-    "skills":  [
-                   {
-                       "name":  "multichannel-video-workflow",
-                       "repo":  "https://github.com/prayer168/multichannel-video-workflow.git",
-                       "targets":  [
-                                       "~/.claude/skills/multichannel-video-workflow",
-                                       "~/.agents/skills/multichannel-video-workflow",
-                                       "~/.codex/skills/multichannel-video-workflow"
-                                   ],
-                       "copies":  [
-                                      {
-                                          "from":  "~/.agents/skills/multichannel-video-workflow/youtube-publish",
-                                          "to":  "~/.codex/skills/youtube-publish"
-                                      }
-                                  ]
-                   },
-                   {
-                       "name":  "skill-sync-backup",
-                       "repo":  "https://github.com/prayer168/skill-sync-backup.git",
-                       "targets":  [
-                                       "~/.codex/skills/skill-sync-backup"
-                                   ],
-                       "copies":  [
-
-                                  ]
-                   },
-                   {
-                       "name":  "align-skill-automation",
-                       "repo":  "https://github.com/prayer168/align-skill-automation.git",
-                       "targets":  [
-                                       "~/.claude/skills/align-skill-automation",
-                                       "~/.codex/skills/align-skill-automation"
-                                   ],
-                       "copies":  [
-
-                                  ]
-                   },
-                   {
-                       "name":  "assessment-quality-auditor",
-                       "repo":  "https://github.com/prayer168/assessment-quality-auditor.git",
-                       "targets":  [
-                                       "~/.claude/skills/assessment-quality-auditor",
-                                       "~/.codex/skills/assessment-quality-auditor"
-                                   ],
-                       "copies":  [
-
-                                  ]
-                   },
-                   {
-                       "name":  "audit-kahoot-xlsx",
-                       "repo":  "https://github.com/prayer168/audit-kahoot-xlsx.git",
-                       "targets":  [
-                                       "~/.claude/skills/audit-kahoot-xlsx",
-                                       "~/.codex/skills/audit-kahoot-xlsx"
-                                   ],
-                       "copies":  [
-
-                                  ]
-                   },
-                   {
-                       "name":  "build-interactive-science-lesson",
-                       "repo":  "https://github.com/prayer168/build-interactive-science-lesson.git",
-                       "targets":  [
-                                       "~/.claude/skills/build-interactive-science-lesson",
-                                       "~/.codex/skills/build-interactive-science-lesson"
-                                   ],
-                       "copies":  [
-
-                                  ]
-                   },
-                   {
-                       "name":  "build-svg-science-showcase",
-                       "repo":  "https://github.com/prayer168/build-svg-science-showcase.git",
-                       "targets":  [
-                                       "~/.claude/skills/build-svg-science-showcase",
-                                       "~/.codex/skills/build-svg-science-showcase"
-                                   ],
-                       "copies":  [
-
-                                  ]
-                   },
-                   {
-                       "name":  "design-interactive-learning-materials",
-                       "repo":  "https://github.com/prayer168/design-interactive-learning-materials.git",
-                       "targets":  [
-                                       "~/.claude/skills/design-interactive-learning-materials",
-                                       "~/.codex/skills/design-interactive-learning-materials"
-                                   ],
-                       "copies":  [
-
-                                  ]
-                   },
-                   {
-                       "name":  "science-portal-update-codex",
-                       "repo":  "https://github.com/prayer168/science-portal-update-codex.git",
-                       "targets":  [
-                                       "~/.claude/skills/science-portal-update-codex",
-                                       "~/.codex/skills/science-portal-update-codex"
-                                   ],
-                       "copies":  [
-
-                                  ]
-                   },
-                   {
-                       "name":  "teaching-material-kickoff",
-                       "repo":  "https://github.com/prayer168/teaching-material-kickoff.git",
-                       "targets":  [
-                                       "~/.claude/skills/teaching-material-kickoff",
-                                       "~/.codex/skills/teaching-material-kickoff"
-                                   ],
-                       "copies":  [
-
-                                  ]
-                   }
-               ]
+  "skills": [
+    {
+      "name": "multichannel-video-workflow",
+      "repo": "https://github.com/prayer168/multichannel-video-workflow.git",
+      "targets": [
+        "~/.claude/skills/multichannel-video-workflow",
+        "~/.agents/skills/multichannel-video-workflow",
+        "~/.codex/skills/multichannel-video-workflow"
+      ],
+      "copies": [
+        {
+          "from": "~/.agents/skills/multichannel-video-workflow/youtube-publish",
+          "to": "~/.codex/skills/youtube-publish"
+        }
+      ]
+    },
+    {
+      "name": "skill-sync-backup",
+      "repo": "https://github.com/prayer168/skill-sync-backup.git",
+      "targets": [
+        "~/.codex/skills/skill-sync-backup"
+      ],
+      "copies": []
+    },
+    {
+      "name": "align-skill-automation",
+      "repo": "https://github.com/prayer168/align-skill-automation.git",
+      "targets": [
+        "~/.claude/skills/align-skill-automation",
+        "~/.codex/skills/align-skill-automation"
+      ],
+      "copies": []
+    },
+    {
+      "name": "assessment-quality-auditor",
+      "repo": "https://github.com/prayer168/assessment-quality-auditor.git",
+      "targets": [
+        "~/.claude/skills/assessment-quality-auditor",
+        "~/.codex/skills/assessment-quality-auditor"
+      ],
+      "copies": []
+    },
+    {
+      "name": "audit-kahoot-xlsx",
+      "repo": "https://github.com/prayer168/audit-kahoot-xlsx.git",
+      "targets": [
+        "~/.claude/skills/audit-kahoot-xlsx",
+        "~/.codex/skills/audit-kahoot-xlsx"
+      ],
+      "copies": []
+    },
+    {
+      "name": "build-interactive-science-lesson",
+      "repo": "https://github.com/prayer168/build-interactive-science-lesson.git",
+      "targets": [
+        "~/.claude/skills/build-interactive-science-lesson",
+        "~/.codex/skills/build-interactive-science-lesson"
+      ],
+      "copies": []
+    },
+    {
+      "name": "build-svg-science-showcase",
+      "repo": "https://github.com/prayer168/build-svg-science-showcase.git",
+      "targets": [
+        "~/.claude/skills/build-svg-science-showcase",
+        "~/.codex/skills/build-svg-science-showcase"
+      ],
+      "copies": []
+    },
+    {
+      "name": "design-interactive-learning-materials",
+      "repo": "https://github.com/prayer168/design-interactive-learning-materials.git",
+      "targets": [
+        "~/.claude/skills/design-interactive-learning-materials",
+        "~/.codex/skills/design-interactive-learning-materials"
+      ],
+      "copies": []
+    },
+    {
+      "name": "science-portal-update-codex",
+      "repo": "https://github.com/prayer168/science-portal-update-codex.git",
+      "targets": [
+        "~/.claude/skills/science-portal-update-codex",
+        "~/.codex/skills/science-portal-update-codex"
+      ],
+      "copies": []
+    },
+    {
+      "name": "teaching-material-kickoff",
+      "repo": "https://github.com/prayer168/teaching-material-kickoff.git",
+      "targets": [
+        "~/.claude/skills/teaching-material-kickoff",
+        "~/.codex/skills/teaching-material-kickoff"
+      ],
+      "copies": []
+    },
+    {
+      "name": "blackbear_nature_class_video_skill",
+      "repo": "https://github.com/prayer168/blackbear_nature_class_video_skill.git",
+      "targets": [
+        "~/.claude/skills/blackbear_nature_class_video_skill",
+        "~/.codex/skills/blackbear_nature_class_video_skill"
+      ],
+      "copies": []
+    },
+    {
+      "name": "build-whiteboard-animation",
+      "repo": "https://github.com/prayer168/build-whiteboard-animation.git",
+      "targets": [
+        "~/.claude/skills/build-whiteboard-animation",
+        "~/.codex/skills/build-whiteboard-animation"
+      ],
+      "copies": []
+    },
+    {
+      "name": "chatgpt-conversation-organizer",
+      "repo": "https://github.com/prayer168/chatgpt-conversation-organizer.git",
+      "targets": [
+        "~/.claude/skills/chatgpt-conversation-organizer",
+        "~/.codex/skills/chatgpt-conversation-organizer"
+      ],
+      "copies": []
+    },
+    {
+      "name": "competency-based-assessment",
+      "repo": "https://github.com/prayer168/competency-based-assessment.git",
+      "targets": [
+        "~/.claude/skills/competency-based-assessment",
+        "~/.codex/skills/competency-based-assessment"
+      ],
+      "copies": []
+    },
+    {
+      "name": "natural-science-kahoot-assessment",
+      "repo": "https://github.com/prayer168/natural-science-kahoot-assessment.git",
+      "targets": [
+        "~/.codex/skills/natural-science-kahoot-assessment"
+      ],
+      "copies": []
+    },
+    {
+      "name": "update-shared-drive-document",
+      "repo": "https://github.com/prayer168/update-shared-drive-document.git",
+      "targets": [
+        "~/.claude/skills/update-shared-drive-document",
+        "~/.codex/skills/update-shared-drive-document"
+      ],
+      "copies": []
+    },
+    {
+      "name": "wayground-science-assessment",
+      "repo": "https://github.com/prayer168/wayground-science-assessment.git",
+      "targets": [
+        "~/.claude/skills/wayground-science-assessment",
+        "~/.codex/skills/wayground-science-assessment"
+      ],
+      "copies": []
+    }
+  ]
 }

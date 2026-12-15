@@ -1,6 +1,6 @@
 # sync-skills.ps1 - pull the latest version of each skill listed in skills.json
 #
-#   git copy      -> stash local changes (if any) -> git pull --ff-only
+#   git copy      -> git pull --ff-only (a copy with local changes is kept as is and reported)
 #   missing       -> git clone
 #   not a git dir -> move to <agent>/skill_backups/ then git clone
 #   "copies"      -> if content differs, back up the old folder, then copy
@@ -15,6 +15,9 @@ param(
 
 $ErrorActionPreference = 'Continue'
 $script:Errors = 0
+$script:ErrorList = New-Object System.Collections.Generic.List[string]
+$script:Kept = New-Object System.Collections.Generic.List[string]
+$script:Updated = New-Object System.Collections.Generic.List[string]
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 
 $logDir = Join-Path $PSScriptRoot 'logs'
@@ -25,7 +28,7 @@ function Write-Log([string]$level, [string]$msg) {
     $line = "{0} [{1}] {2}" -f (Get-Date -Format 'HH:mm:ss'), $level, $msg
     Write-Host $line
     Add-Content -Path $logFile -Value $line -Encoding UTF8
-    if ($level -eq 'ERROR') { $script:Errors++ }
+    if ($level -eq 'ERROR') { $script:Errors++; $script:ErrorList.Add($msg) }
 }
 
 function Resolve-HomePath([string]$p) {
@@ -77,7 +80,7 @@ function Sync-Clone([string]$repo, [string]$target) {
     New-Item -ItemType Directory -Force (Split-Path $target -Parent) | Out-Null
     $r = Invoke-Git @('clone', '-q', $repo, $target)
     if ($r.Code -ne 0) { Write-Log 'ERROR' "clone failed ($target): $($r.Output)" }
-    else { Write-Log 'INFO' "cloned $target" }
+    else { Write-Log 'INFO' "cloned $target"; $script:Updated.Add("$target (new)") }
 }
 
 function Sync-Target([string]$repo, [string]$target) {
@@ -88,14 +91,12 @@ function Sync-Target([string]$repo, [string]$target) {
             Write-Log 'ERROR' "$target points to '$remote', expected '$repo'; skipped"
             return
         }
-        $dirty = (Invoke-Git @('-C', $target, 'status', '--porcelain')).Output
-        if ($dirty) {
-            if ($DryRun) { Write-Log 'DRY' "would stash local changes in $target" }
-            else {
-                $s = Invoke-Git @('-C', $target, 'stash', 'push', '-u', '-m', "skill-sync auto-stash $stamp")
-                if ($s.Code -ne 0) { Write-Log 'ERROR' "stash failed ($target): $($s.Output)"; return }
-                Write-Log 'WARN' "local changes stashed in $target (git stash list to see them)"
-            }
+        $st = Invoke-Git @('-C', $target, 'status', '--porcelain')
+        if ($st.Code -ne 0) { Write-Log 'ERROR' "git status failed (${target}): $($st.Output)"; return }
+        if ($st.Output) {
+            Write-Log 'WARN' "local changes found, kept as is and not updated: $target"
+            $script:Kept.Add($target)
+            return
         }
         if ($DryRun) { Write-Log 'DRY' "would git pull --ff-only in $target"; return }
         $before = (Invoke-Git @('-C', $target, 'rev-parse', '--short', 'HEAD')).Output
@@ -103,7 +104,7 @@ function Sync-Target([string]$repo, [string]$target) {
         if ($p.Code -ne 0) { Write-Log 'ERROR' "pull failed ($target): $($p.Output)"; return }
         $after = (Invoke-Git @('-C', $target, 'rev-parse', '--short', 'HEAD')).Output
         if ($before -eq $after) { Write-Log 'INFO' "up to date $target ($after)" }
-        else { Write-Log 'INFO' "updated $target $before -> $after" }
+        else { Write-Log 'INFO' "updated $target $before -> $after"; $script:Updated.Add("$target $before -> $after") }
     }
     elseif (Test-Path $target) {
         Write-Log 'WARN' "$target exists but is not a git copy; replacing with a fresh clone"
@@ -163,5 +164,15 @@ foreach ($skill in $cfg.skills) {
         }
     }
 }
-Write-Log 'INFO' "==== done, $script:Errors error(s) ===="
+Write-Log 'INFO' "==== done, $script:Errors error(s), $($script:Kept.Count) kept with local changes ===="
+if (-not $DryRun) {
+    # Machine-readable result for daily-sync.ps1
+    $res = [ordered]@{
+        time    = (Get-Date -Format 's')
+        errors  = [string[]]$script:ErrorList.ToArray()
+        kept    = [string[]]$script:Kept.ToArray()
+        updated = [string[]]$script:Updated.ToArray()
+    }
+    [IO.File]::WriteAllText((Join-Path $logDir 'sync-latest.json'), ($res | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
+}
 if ($script:Errors -gt 0) { exit 1 } else { exit 0 }

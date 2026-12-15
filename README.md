@@ -9,11 +9,13 @@
 | `skills.json` | 要同步哪些技能、放到哪些位置（**新增技能改這裡**） |
 | `sync-skills.ps1` | 同步主程式 |
 | `install-task.ps1` | 建立／移除 Windows 排程工作 `SkillSync` |
+| `backup-skills.ps1` | 備份本機技能（可加 GitHub 技能）到 Google Drive 資料夾 |
+| `daily-sync.ps1` | 每日總控：先更新，到期時再備份（給 Codex 排程呼叫） |
 | `logs/` | 每天一個記錄檔 `sync-YYYYMMDD.log`（只留在本機，不上傳） |
 
 ## 同步規則
 
-- 是 git 副本：有本機修改就先 `git stash -u`，再 `git pull --ff-only`
+- 是 git 副本：`git pull --ff-only`；有本機修改時**保留原樣、不更新**，並在記錄檔標示 `[WARN]`
 - 資料夾不存在：`git clone`
 - 資料夾存在但不是 git 副本：先移到 `<agent>/skill_backups/`，再 `git clone`
 - `copies`（例如 Codex 的 `youtube-publish`）：內容和來源不同時，舊版先移到 `skill_backups/`，再複製新版
@@ -80,6 +82,25 @@ git -C "$HOME\skill-sync" push
 - 用 skill-sync-backup 的 `-Mode Push -Force` 推送成功後，它會自動把該技能加進這裡的 `skills.json` 並推上 GitHub，其他電腦隔天就會拿到。
 - 本機 `skill_backups/` 只放「被覆蓋前」的暫時備份，可以定期清掉；長期備份是 G: 槽上的 ZIP。
 - skill-sync-backup 的 Pull 模式只在手動、單次需要時用；每天的同步交給 skill-sync。
+
+## 更新加備份（主要電腦）
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\skill-sync\daily-sync.ps1"
+```
+
+- 每次都會更新技能。週日，或距上次備份滿 7 天時（上次不完整則滿 3 天重試），再把 Codex、Claude Code、Antigravity 和帳號內全部 GitHub 技能備份到 Google Drive。
+- 備份會逐檔核對 SHA-256，只新增資料夾，不刪除舊備份。憑證類檔案（例如 `.env`）不會放進本程式產生的 ZIP。
+- 結束碼：`0` 正常、`1` 有失敗、`2` 完成但有需要注意的事。摘要在 `logs/daily-latest.json`。
+- 非主要電腦加上 `-LocalOnly`，只備份本機技能。
+- 只確認檔案已寫進雲端硬碟資料夾，上傳由 Google Drive 程式完成。
+- GitHub 備份需要已登入的 `gh`，以及 Codex 裡的 `skill-sync-backup` 技能。
+
+立刻備份一次：
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\skill-sync\backup-skills.ps1" -IncludeGitHub
+```
 
 ## 移除排程
 

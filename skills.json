@@ -6,12 +6,17 @@
       "targets": [
         "~/.claude/skills/multichannel-video-workflow",
         "~/.agents/skills/multichannel-video-workflow",
-        "~/.codex/skills/multichannel-video-workflow"
+        "~/.codex/skills/multichannel-video-workflow",
+        "~/.gemini/config/skills/multichannel-video-workflow"
       ],
       "copies": [
         {
           "from": "~/.agents/skills/multichannel-video-workflow/youtube-publish",
           "to": "~/.codex/skills/youtube-publish"
+        },
+        {
+          "from": "~/.agents/skills/multichannel-video-workflow/youtube-publish",
+          "to": "~/.gemini/config/skills/youtube-publish"
         }
       ]
     },
@@ -19,7 +24,9 @@
       "name": "skill-sync-backup",
       "repo": "https://github.com/prayer168/skill-sync-backup.git",
       "targets": [
-        "~/.codex/skills/skill-sync-backup"
+        "~/.claude/skills/skill-sync-backup",
+        "~/.codex/skills/skill-sync-backup",
+        "~/.gemini/config/skills/skill-sync-backup"
       ],
       "copies": []
     },
@@ -28,7 +35,8 @@
       "repo": "https://github.com/prayer168/align-skill-automation.git",
       "targets": [
         "~/.claude/skills/align-skill-automation",
-        "~/.codex/skills/align-skill-automation"
+        "~/.codex/skills/align-skill-automation",
+        "~/.gemini/config/skills/align-skill-automation"
       ],
       "copies": []
     },
@@ -37,7 +45,8 @@
       "repo": "https://github.com/prayer168/assessment-quality-auditor.git",
       "targets": [
         "~/.claude/skills/assessment-quality-auditor",
-        "~/.codex/skills/assessment-quality-auditor"
+        "~/.codex/skills/assessment-quality-auditor",
+        "~/.gemini/config/skills/assessment-quality-auditor"
       ],
       "copies": []
     },
@@ -46,7 +55,8 @@
       "repo": "https://github.com/prayer168/audit-kahoot-xlsx.git",
       "targets": [
         "~/.claude/skills/audit-kahoot-xlsx",
-        "~/.codex/skills/audit-kahoot-xlsx"
+        "~/.codex/skills/audit-kahoot-xlsx",
+        "~/.gemini/config/skills/audit-kahoot-xlsx"
       ],
       "copies": []
     },
@@ -55,7 +65,8 @@
       "repo": "https://github.com/prayer168/build-interactive-science-lesson.git",
       "targets": [
         "~/.claude/skills/build-interactive-science-lesson",
-        "~/.codex/skills/build-interactive-science-lesson"
+        "~/.codex/skills/build-interactive-science-lesson",
+        "~/.gemini/config/skills/build-interactive-science-lesson"
       ],
       "copies": []
     },
@@ -64,7 +75,8 @@
       "repo": "https://github.com/prayer168/build-svg-science-showcase.git",
       "targets": [
         "~/.claude/skills/build-svg-science-showcase",
-        "~/.codex/skills/build-svg-science-showcase"
+        "~/.codex/skills/build-svg-science-showcase",
+        "~/.gemini/config/skills/build-svg-science-showcase"
       ],
       "copies": []
     },
@@ -73,7 +85,8 @@
       "repo": "https://github.com/prayer168/design-interactive-learning-materials.git",
       "targets": [
         "~/.claude/skills/design-interactive-learning-materials",
-        "~/.codex/skills/design-interactive-learning-materials"
+        "~/.codex/skills/design-interactive-learning-materials",
+        "~/.gemini/config/skills/design-interactive-learning-materials"
       ],
       "copies": []
     },
@@ -82,7 +95,8 @@
       "repo": "https://github.com/prayer168/science-portal-update-codex.git",
       "targets": [
         "~/.claude/skills/science-portal-update-codex",
-        "~/.codex/skills/science-portal-update-codex"
+        "~/.codex/skills/science-portal-update-codex",
+        "~/.gemini/config/skills/science-portal-update-codex"
       ],
       "copies": []
     },
@@ -91,7 +105,8 @@
       "repo": "https://github.com/prayer168/teaching-material-kickoff.git",
       "targets": [
         "~/.claude/skills/teaching-material-kickoff",
-        "~/.codex/skills/teaching-material-kickoff"
+        "~/.codex/skills/teaching-material-kickoff",
+        "~/.gemini/config/skills/teaching-material-kickoff"
       ],
       "copies": []
     },
@@ -100,7 +115,8 @@
       "repo": "https://github.com/prayer168/blackbear_nature_class_video_skill.git",
       "targets": [
         "~/.claude/skills/blackbear_nature_class_video_skill",
-        "~/.codex/skills/blackbear_nature_class_video_skill"
+        "~/.codex/skills/blackbear_nature_class_video_skill",
+        "~/.gemini/config/skills/blackbear_nature_class_video_skill"
       ],
       "copies": []
     },
@@ -109,7 +125,8 @@
       "repo": "https://github.com/prayer168/build-whiteboard-animation.git",
       "targets": [
         "~/.claude/skills/build-whiteboard-animation",
-        "~/.codex/skills/build-whiteboard-animation"
+        "~/.codex/skills/build-whiteboard-animation",
+        "~/.gemini/config/skills/build-whiteboard-animation"
       ],
       "copies": []
     },
@@ -118,7 +135,8 @@
       "repo": "https://github.com/prayer168/chatgpt-conversation-organizer.git",
       "targets": [
         "~/.claude/skills/chatgpt-conversation-organizer",
-        "~/.codex/skills/chatgpt-conversation-organizer"
+        "~/.codex/skills/chatgpt-conversation-organizer",
+        "~/.gemini/config/skills/chatgpt-conversation-organizer"
       ],
       "copies": []
     },
@@ -127,7 +145,8 @@
       "repo": "https://github.com/prayer168/competency-based-assessment.git",
       "targets": [
         "~/.claude/skills/competency-based-assessment",
-        "~/.codex/skills/competency-based-assessment"
+        "~/.codex/skills/competency-based-assessment",
+        "~/.gemini/config/skills/competency-based-assessment"
       ],
       "copies": []
     },
@@ -135,7 +154,8 @@
       "name": "natural-science-kahoot-assessment",
       "repo": "https://github.com/prayer168/natural-science-kahoot-assessment.git",
       "targets": [
-        "~/.codex/skills/natural-science-kahoot-assessment"
+        "~/.codex/skills/natural-science-kahoot-assessment",
+        "~/.gemini/config/skills/natural-science-kahoot-assessment"
       ],
       "copies": []
     },
@@ -144,7 +164,8 @@
       "repo": "https://github.com/prayer168/update-shared-drive-document.git",
       "targets": [
         "~/.claude/skills/update-shared-drive-document",
-        "~/.codex/skills/update-shared-drive-document"
+        "~/.codex/skills/update-shared-drive-document",
+        "~/.gemini/config/skills/update-shared-drive-document"
       ],
       "copies": []
     },
@@ -153,7 +174,53 @@
       "repo": "https://github.com/prayer168/wayground-science-assessment.git",
       "targets": [
         "~/.claude/skills/wayground-science-assessment",
-        "~/.codex/skills/wayground-science-assessment"
+        "~/.codex/skills/wayground-science-assessment",
+        "~/.gemini/config/skills/wayground-science-assessment"
+      ],
+      "copies": []
+    },
+    {
+      "name": "digital-teaching-material-codex",
+      "repo": "https://github.com/prayer168/digital-teaching-material-codex.git",
+      "targets": [
+        "~/.codex/skills/digital-teaching-material-codex",
+        "~/.gemini/config/skills/digital-teaching-material-codex"
+      ],
+      "copies": []
+    },
+    {
+      "name": "fit-viewport-layout",
+      "repo": "https://github.com/prayer168/fit-viewport-layout.git",
+      "targets": [
+        "~/.codex/skills/fit-viewport-layout",
+        "~/.gemini/config/skills/fit-viewport-layout"
+      ],
+      "copies": []
+    },
+    {
+      "name": "science-fair-evaluator",
+      "repo": "https://github.com/prayer168/science-fair-evaluator.git",
+      "targets": [
+        "~/.codex/skills/science-fair-evaluator",
+        "~/.gemini/config/skills/science-fair-evaluator"
+      ],
+      "copies": []
+    },
+    {
+      "name": "staged-development-handoff",
+      "repo": "https://github.com/prayer168/staged-development-handoff.git",
+      "targets": [
+        "~/.codex/skills/staged-development-handoff",
+        "~/.gemini/config/skills/staged-development-handoff"
+      ],
+      "copies": []
+    },
+    {
+      "name": "update-arduino-libraries",
+      "repo": "https://github.com/prayer168/update-arduino-libraries.git",
+      "targets": [
+        "~/.codex/skills/update-arduino-libraries",
+        "~/.gemini/config/skills/update-arduino-libraries"
       ],
       "copies": []
     }

@@ -223,6 +223,24 @@
         "~/.gemini/config/skills/update-arduino-libraries"
       ],
       "copies": []
+    },
+    {
+      "name": "natural-science-ai-content-factory",
+      "repo": "https://github.com/prayer168/natural-science-ai-content-factory.git",
+      "targets": [
+        "~/.codex/skills/natural-science-ai-content-factory",
+        "~/.gemini/config/skills/natural-science-ai-content-factory"
+      ],
+      "copies": []
+    },
+    {
+      "name": "wayground-13-question-assessment",
+      "repo": "https://github.com/prayer168/wayground-13-question-assessment.git",
+      "targets": [
+        "~/.codex/skills/wayground-13-question-assessment",
+        "~/.gemini/config/skills/wayground-13-question-assessment"
+      ],
+      "copies": []
     }
   ]
 }

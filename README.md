@@ -107,3 +107,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\skill-sync\backup-ski
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\skill-sync\install-task.ps1" -Uninstall
 ```
+
+## 私人技能
+
+使用擁有者的 GitHub CLI 帳號登入後，預設清單會從私人儲存庫的 blackbear-skill-sync 主題取得最多 100 個套件。僅為已核對的根目錄技能加上該主題。名稱須符合技能資料夾名稱。同步 Codex 與 Claude Code，保留既有非 Git 目錄、修改中副本及來源不符的副本。移除主題不會刪除本機檔案。

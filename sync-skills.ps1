@@ -150,6 +150,31 @@ if (-not (Test-Path $Config)) { Write-Log 'ERROR' "config not found: $Config"; e
 $cfg = Get-Content $Config -Raw -Encoding UTF8 | ConvertFrom-Json
 
 Write-Log 'INFO' ("==== skill sync start on {0}{1} ====" -f $env:COMPUTERNAME, $(if ($DryRun) { ' (dry run)' } else { '' }))
+
+# Private packages are opt-in via an owner-assigned topic; no private URLs in Git.
+if ($cfg.privateTopic -eq 'blackbear-skill-sync' -and (Get-Command gh -ErrorAction SilentlyContinue)) {
+    $login = gh api user --jq .login 2>$null
+    if ($LASTEXITCODE -eq 0 -and $login -eq 'prayer168') {
+        $privateNames = @(gh repo list prayer168 --visibility private --topic $cfg.privateTopic --limit 100 --json name --jq '.[].name' 2>$null)
+        if ($LASTEXITCODE -ne 0) { Write-Log 'WARN' 'Private discovery unavailable; keeping local packages.' }
+        else {
+            foreach ($name in $privateNames) {
+                if ($name -notmatch '^[a-z0-9][a-z0-9_-]{0,63}$' -or $name -in $cfg.skills.name) { continue }
+                $targets = @()
+                foreach ($agent in @('.codex','.claude')) {
+                    $path = "~/${agent}/skills/$name"
+                    $localPath = Resolve-HomePath $path
+                    if ((Test-Path -LiteralPath $localPath) -and !(Test-Path -LiteralPath (Join-Path $localPath '.git'))) {
+                        Write-Log 'WARN' "Keeping unmanaged private package: $localPath"
+                        continue
+                    }
+                    $targets += $path
+                }
+                $cfg.skills += [pscustomobject]@{ name=$name; repo="https://github.com/prayer168/$name.git"; targets=$targets; copies=@() }
+            }
+        }
+    }
+}
 foreach ($skill in $cfg.skills) {
     Write-Log 'INFO' "-- $($skill.name)"
     foreach ($t in $skill.targets) { Sync-Target $skill.repo (Resolve-HomePath $t) }

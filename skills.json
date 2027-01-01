@@ -1,4 +1,5 @@
 {
+  "privateTopic": "blackbear-skill-sync",
   "skills": [
     {
       "name": "multichannel-video-workflow",

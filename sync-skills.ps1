@@ -68,7 +68,18 @@ function Get-DirHash([string]$dir) {
         Where-Object { $_.FullName -notmatch '[\\/](\.git|__pycache__)[\\/]' } |
         ForEach-Object {
             $rel = $_.FullName.Substring($root.Length).Replace('\', '/')
-            "{0} {1}" -f $rel, (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
+            # Round-trip bytes 1:1 so only CRLF changes in known text files.
+            if ($_.Extension -in '.py','.md','.json','.yaml','.yml','.js','.txt' -or $_.Name -eq 'VERSION') {
+                $codec = [Text.Encoding]::GetEncoding(28591)
+                $raw = [IO.File]::ReadAllBytes($_.FullName)
+                $text = $codec.GetString($raw).Replace("`r`n","`n")
+                $stream = [IO.MemoryStream]::new($codec.GetBytes($text))
+                try { $digest = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
+                finally { $stream.Dispose() }
+            } else {
+                $digest = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
+            }
+            "{0} {1}" -f $rel, $digest
         } | Sort-Object
     $bytes = [Text.Encoding]::UTF8.GetBytes(($lines -join "`n"))
     $sha = [Security.Cryptography.SHA256]::Create()

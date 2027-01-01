@@ -65,7 +65,7 @@ function Move-ToBackup([string]$path) {
 function Get-DirHash([string]$dir) {
     $root = (Resolve-Path $dir).Path
     $lines = Get-ChildItem -LiteralPath $root -Recurse -File -Force |
-        Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } |
+        Where-Object { $_.FullName -notmatch '[\\/](\.git|__pycache__)[\\/]' } |
         ForEach-Object {
             $rel = $_.FullName.Substring($root.Length).Replace('\', '/')
             "{0} {1}" -f $rel, (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
@@ -131,6 +131,49 @@ function Sync-Copy([string]$from, [string]$to) {
     }
 }
 
+# Export once per package. Never copy local worktree data into published mirrors.
+function Sync-PublishedCopies($skill) {
+    $sub = [string]$skill.publishedSubdir
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) ('skill-sync-' + [guid]::NewGuid().ToString('N'))
+    try {
+        if ($sub -notmatch '^[a-zA-Z0-9][a-zA-Z0-9_-]*$') { throw 'invalid subdirectory' }
+        $from = $skill.copies[0].from
+        $root = Split-Path (Resolve-HomePath $from) -Parent
+        foreach ($c in $skill.copies) {
+            if ($c.from -ne $from -or (Split-Path $c.from -Leaf) -ne $sub -or
+                (Split-Path $c.to -Leaf) -ne $sub -or $c.to -eq $from) { throw 'invalid copy mapping' }
+        }
+        $origin = Invoke-Git @('-C',$root,'remote','get-url','origin')
+        if ($origin.Code -ne 0 -or $origin.Output -ne $skill.repo) { throw 'unexpected copy source' }
+        $remote = Invoke-Git @('-C',$root,'ls-remote','--exit-code','origin','refs/heads/main')
+        if ($remote.Code -ne 0 -or $remote.Output -notmatch '^([0-9a-f]{40})\s+refs/heads/main$') { throw 'cannot verify main' }
+        $sha = $Matches[1]
+        $local = Invoke-Git @('-C',$root,'rev-parse','refs/remotes/origin/main')
+        if ($local.Code -ne 0 -or $local.Output -ne $sha) { throw 'source needs a successful fetch' }
+        New-Item -ItemType Directory -Path $tmp -ErrorAction Stop | Out-Null
+        $zip = Join-Path $tmp 'package.zip'
+        $stage = Join-Path $tmp $sub
+        $export = Invoke-Git @('-C',$root,'archive','--format=zip',"--output=$zip","$($sha):$sub")
+        if ($export.Code -ne 0) { throw 'cannot export package' }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction Stop
+        [IO.Compression.ZipFile]::ExtractToDirectory($zip,$stage)
+        foreach ($required in 'SKILL.md','VERSION') {
+            if (!(Test-Path -LiteralPath (Join-Path $stage $required) -PathType Leaf)) { throw 'incomplete package' }
+        }
+        $blocked = Get-ChildItem -LiteralPath $stage -Force -Recurse -ErrorAction Stop |
+            Where-Object { $_.Name -match '^(\.env($|\.)|\.git$|__pycache__$|page_load\.js$|job\.json$|part\d+$|credentials\.json$|token\.json$)|\.(pyc|pem|pfx|mp4|mov|srt)$' }
+        if ($blocked) { throw 'unexpected private or runtime files in archive' }
+        foreach ($c in $skill.copies) { Sync-Copy $stage (Resolve-HomePath $c.to) }
+    } catch {
+        Write-Log 'ERROR' "Published copy failed ($sub): $($_.Exception.Message)"
+    } finally {
+        $parent = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\','/')
+        if ((Split-Path $tmp -Parent) -eq $parent -and (Split-Path $tmp -Leaf) -match '^skill-sync-[0-9a-f]{32}$' -and (Test-Path -LiteralPath $tmp)) {
+            Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction Stop
+        }
+    }
+}
+
 # ---- main ----
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
     Write-Log 'ERROR' 'git not found on PATH'
@@ -178,7 +221,10 @@ if ($cfg.privateTopic -eq 'blackbear-skill-sync' -and (Get-Command gh -ErrorActi
 foreach ($skill in $cfg.skills) {
     Write-Log 'INFO' "-- $($skill.name)"
     foreach ($t in $skill.targets) { Sync-Target $skill.repo (Resolve-HomePath $t) }
-    foreach ($c in $skill.copies) { Sync-Copy (Resolve-HomePath $c.from) (Resolve-HomePath $c.to) }
+    if ($skill.publishedSubdir) { Sync-PublishedCopies $skill }
+    else {
+        foreach ($c in $skill.copies) { Sync-Copy (Resolve-HomePath $c.from) (Resolve-HomePath $c.to) }
+    }
     foreach ($t in $skill.targets) {
         $p = Resolve-HomePath $t
         $vf = Join-Path $p 'VERSION'

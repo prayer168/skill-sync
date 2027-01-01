@@ -10,7 +10,16 @@
         "~/.codex/skills/multichannel-video-workflow",
         "~/.gemini/config/skills/multichannel-video-workflow"
       ],
+      "publishedSubdir": "youtube-publish",
       "copies": [
+        {
+          "from": "~/.agents/skills/multichannel-video-workflow/youtube-publish",
+          "to": "~/.claude/skills/youtube-publish"
+        },
+        {
+          "from": "~/.agents/skills/multichannel-video-workflow/youtube-publish",
+          "to": "~/.agents/skills/youtube-publish"
+        },
         {
           "from": "~/.agents/skills/multichannel-video-workflow/youtube-publish",
           "to": "~/.codex/skills/youtube-publish"

@@ -276,6 +276,21 @@ foreach ($skill in $cfg.skills) {
         }
     }
 }
+# Existing non-Git packages are opt-in and never listed in the public manifest.
+$registry = Join-Path $HOME '.config/skill-sync/packages.json'
+if ($Config -eq (Join-Path $PSScriptRoot 'skills.json') -and (Test-Path -LiteralPath $registry -PathType Leaf)) {
+    try {
+        $options = @('-B','-X','utf8',(Join-Path $PSScriptRoot 'sync-installed.py'))
+        if ($DryRun) { $options += '--dry-run' }
+        $counts = & python @options
+        $code = $LASTEXITCODE
+        $summary = $counts | ConvertFrom-Json -ErrorAction Stop
+        Write-Log 'INFO' "Registered packages: $counts"
+        if ($summary.kept) { $script:Kept.Add("Registered packages kept: $($summary.kept)") }
+        if ($summary.updated) { $script:Updated.Add("Registered packages updated: $($summary.updated)") }
+        if ($code -ne 0 -or $null -eq $summary.current) { throw 'Package verification failed' }
+    } catch { Write-Log 'ERROR' 'Check registered packages, Python and local sync report' }
+}
 Write-Log 'INFO' "==== done, $script:Errors error(s), $($script:Kept.Count) kept with local changes ===="
 if (-not $DryRun) {
     # Machine-readable result for daily-sync.ps1

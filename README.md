@@ -114,3 +114,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\skill-sync\install-ta
 ## 私人技能
 
 使用擁有者的 GitHub CLI 帳號登入後，預設清單會從私人儲存庫的 blackbear-skill-sync 主題取得最多 100 個套件。僅為已核對的根目錄技能加上該主題。名稱須符合技能資料夾名稱。同步 Codex 與 Claude Code，保留既有非 Git 目錄、修改中副本及來源不符的副本。移除主題不會刪除本機檔案。
+
+## 本機登錄的既有安裝
+
+預設排程會讀取使用者家目錄下的 .config/skill-sync。existing-targets.json 用於已存在的 Git 工作區，會核對來源和 main 分支。packages.json 用於已核對過的非 Git 套件，須安裝 Python 3.10+ 及 Codex 版 skill-sync-backup。未登錄的電腦維持原流程。兩份設定和 packages-latest.json 結果都只留本機。
+
+packages.json 是陣列，每筆包含 platform（C、A、L、G 分別代表 Codex、共用、Claude Code、Gemini）、name、repo、sub、commit、source、installed、alias 和 protected。source 與 installed 使用 sync_all 的目錄指紋，分別記錄已核對的來源和安裝內容。alias 代表安裝時調整技能名稱。protected 代表保留本機客製。只登錄已審查且與 Git 目標不重疊的套件。
+
+使用 -DryRun 預覽。來源更新時必須能快轉，安裝內容也必須符合已登錄指紋。遇到本機修改、降版、名稱變動或受保護的差異會保留原檔。更新前先將舊版保存在對應平台的 skill_backups。程式只從 GitHub 讀取，絕不回推本機內容。
+
+啟用 alias 時另填原始名稱 source_name。無明確遠端來源時可在同一陣列登錄只有 platform、name 和 compare_only 為 true 的多份同名安裝，僅比對各份內容，有差異就提醒，絕不回寫。

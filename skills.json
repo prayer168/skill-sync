@@ -181,7 +181,7 @@
     },
     {
       "name": "update-shared-drive-document",
-      "repo": "https://github.com/prayer168/update-shared-drive-document.git",
+      "repo": "https://github.com/prayer168/science-fair-report-workflow.git",
       "targets": [
         "~/.claude/skills/update-shared-drive-document",
         "~/.codex/skills/update-shared-drive-document",

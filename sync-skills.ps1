@@ -229,6 +229,36 @@ if ($cfg.privateTopic -eq 'blackbear-skill-sync' -and (Get-Command gh -ErrorActi
         }
     }
 }
+# Optional local aliases: only existing, clean Git clones of a configured target.
+# Never create alias directories or register their names in the shared config.
+$aliases = Join-Path $HOME '.config/skill-sync/existing-targets.json'
+if (Test-Path -LiteralPath $aliases -PathType Leaf) {
+    try {
+        $entries = Get-Content -LiteralPath $aliases -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+        foreach ($entry in $entries) {
+            $matchesByName = @($cfg.skills | Where-Object { $_.name -eq $entry.source })
+            if ($matchesByName.Count -ne 1) { continue }
+            $owner = $matchesByName[0]
+            $target = [string]$entry.target
+            if ($target -notmatch '^~/(?:\.claude|\.agents|\.codex|\.gemini/config)/skills/[a-zA-Z0-9][a-zA-Z0-9_-]*$') {
+                Write-Log 'ERROR' 'Invalid local alias path; skipped'
+                continue
+            }
+            if ($cfg.skills.targets -contains $target) { continue }
+            $dir = Resolve-HomePath $target
+            if (!(Test-Path -LiteralPath (Join-Path $dir '.git') -PathType Container)) { continue }
+            if ((Get-Item -Force -LiteralPath $dir).Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+            $url = Invoke-Git @('-C',$dir,'remote','get-url','origin')
+            $branch = Invoke-Git @('-C',$dir,'branch','--show-current')
+            if ($url.Code -ne 0 -or $url.Output -ne $owner.repo -or $branch.Output -ne 'main') {
+                Write-Log 'WARN' 'Local alias origin or branch differs; kept as is'
+                continue
+            }
+            $owner.targets = @($owner.targets) + $target
+        }
+    } catch { Write-Log 'ERROR' 'Cannot load local skill aliases; check local config' }
+}
+
 foreach ($skill in $cfg.skills) {
     Write-Log 'INFO' "-- $($skill.name)"
     foreach ($t in $skill.targets) { Sync-Target $skill.repo (Resolve-HomePath $t) }

@@ -18,6 +18,8 @@
 - 是 git 副本：`git pull --ff-only`；有本機修改時**保留原樣、不更新**，並在記錄檔標示 `[WARN]`
 - 資料夾不存在：`git clone`
 - 資料夾存在但不是 git 副本：先移到 `<agent>/skill_backups/`，再 `git clone`
+- 獨立版 `video-editing-workflow` 由其自身儲存庫更新至 Codex、Claude Code 與共用技能目錄。它包含自己的參考文件，請保留完整套件。
+- 舊名稱的安裝可在本機 `~/.config/skill-sync/existing-targets.json` 以 JSON 陣列列出。每項的 `source` 填已設定的技能名稱，`target` 填現有安裝的家目錄相對路徑。只處理符合來源且位於 main 的 Git 目錄，有修改時沿用保留規則。勿提交本機設定。
 - `youtube-publish` 的獨立副本涵蓋 Claude Code、共用技能、Codex 及 Gemini。設定 `publishedSubdir` 時，只從核對過的 GitHub 主分支匯出該子目錄，不複製工作目錄中的未提交設定、快取或上傳片段。無法確認來源時保留原版。
 - `copies` 內容有差異時先備份舊版，再複製新版。比對略過 Python 快取。
 - 備份一律放在 `~/.codex/skill_backups/`、`~/.claude/skill_backups/` 這種**和 skills 資料夾同一層**的位置，不會放進 skills 資料夾

@@ -31,6 +31,16 @@
       ]
     },
     {
+      "name": "video-editing-workflow",
+      "repo": "https://github.com/prayer168/video-editing-workflow.git",
+      "targets": [
+        "~/.codex/skills/video-editing-workflow",
+        "~/.claude/skills/video-editing-workflow",
+        "~/.agents/skills/video-editing-workflow"
+      ],
+      "copies": []
+    },
+    {
       "name": "skill-sync-backup",
       "repo": "https://github.com/prayer168/skill-sync-backup.git",
       "targets": [
